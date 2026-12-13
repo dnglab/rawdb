@@ -44,7 +44,14 @@ config:
   syncPollSecs: 5
   uploadMode: either        # presigned | stream | either
   downloadMode: presigned   # presigned | stream | either
-  presignTtlSecs: 21600
+  # Presigned URL lifetimes (seconds). Downloads only need to cover the
+  # redirect → request start (S3 checks the signature when the transfer
+  # begins); keep it short so URLs can't be reused to sidestep the
+  # download rate limit. Uploads: every part URL of a set is minted up
+  # front at /api/upload/begin and PUT sequentially, so the TTL must
+  # cover the whole set upload on a slow uplink.
+  presignDownloadTtlSecs: 60
+  presignUploadTtlSecs: 21600
   # Hard ceiling on a single uploaded file. Enforced server-side and
   # surfaced via /api/stats so the upload form refuses oversized files
   # before the PUT. Default 2 GiB.
