@@ -28,7 +28,8 @@ use crate::config::Config;
 pub struct S3 {
     client: Client,
     bucket: String,
-    presign_ttl: Duration,
+    presign_download_ttl: Duration,
+    presign_upload_ttl: Duration,
     /// Whether the backend honors `If-Match` on `PutObject`. When false,
     /// `users.rs` skips conditional headers (last-writer-wins).
     conditional_writes: bool,
@@ -97,7 +98,8 @@ impl S3 {
         Ok(Self {
             client: Client::from_conf(s3_cfg),
             bucket: cfg.s3_bucket.clone(),
-            presign_ttl: Duration::from_secs(cfg.presign_ttl_secs),
+            presign_download_ttl: Duration::from_secs(cfg.presign_download_ttl_secs),
+            presign_upload_ttl: Duration::from_secs(cfg.presign_upload_ttl_secs),
             conditional_writes: cfg.s3_conditional_writes,
         })
     }
@@ -434,7 +436,7 @@ impl S3 {
     // -- presigning ----------------------------------------------------------
 
     pub async fn presign_get(&self, key: &str) -> Result<String> {
-        let presigning = PresigningConfig::expires_in(self.presign_ttl)?;
+        let presigning = PresigningConfig::expires_in(self.presign_download_ttl)?;
         let req = self
             .client
             .get_object()
@@ -446,7 +448,7 @@ impl S3 {
     }
 
     pub async fn presign_put(&self, key: &str) -> Result<String> {
-        let presigning = PresigningConfig::expires_in(self.presign_ttl)?;
+        let presigning = PresigningConfig::expires_in(self.presign_upload_ttl)?;
         let req = self
             .client
             .put_object()
@@ -486,7 +488,7 @@ impl S3 {
         upload_id: &str,
         part_number: i32,
     ) -> Result<String> {
-        let presigning = PresigningConfig::expires_in(self.presign_ttl)?;
+        let presigning = PresigningConfig::expires_in(self.presign_upload_ttl)?;
         let req = self
             .client
             .upload_part()

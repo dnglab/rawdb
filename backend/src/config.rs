@@ -79,8 +79,20 @@ pub struct Config {
     #[arg(long, env = "RAWDB_DOWNLOAD_MODE", default_value = "presigned")]
     pub download_mode: DownloadMode,
 
-    #[arg(long, env = "RAWDB_PRESIGN_TTL_SECS", default_value_t = 3600)]
-    pub presign_ttl_secs: u64,
+    /// Lifetime (seconds) of presigned download (GET) URLs. Only needs to
+    /// cover the redirect → request start: S3 checks the signature when
+    /// the transfer begins, so long downloads aren't cut off. Keep it
+    /// short so handed-out URLs can't be reused to sidestep the download
+    /// rate limit. Default 60.
+    #[arg(long, env = "RAWDB_PRESIGN_DOWNLOAD_TTL_SECS", default_value_t = 60)]
+    pub presign_download_ttl_secs: u64,
+
+    /// Lifetime (seconds) of presigned upload URLs (single PUT and
+    /// multipart parts). All URLs of a set are minted up front at
+    /// `/api/upload/begin` and the client PUTs them sequentially, so this
+    /// must cover the *whole* set upload on a slow uplink. Default 3600.
+    #[arg(long, env = "RAWDB_PRESIGN_UPLOAD_TTL_SECS", default_value_t = 3600)]
+    pub presign_upload_ttl_secs: u64,
 
     /// Per-instance, per-IP download rate limit: max distinct sample-file
     /// downloads one client IP may start within
