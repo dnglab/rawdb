@@ -83,7 +83,7 @@ utoipa-swagger-ui = { version = "8", features = ["axum"] }
 # succeeds for cameras missing in rawler's camera database, so previews
 # work for not-yet-supported cameras. Switch to the crates.io release once
 # the PR has landed.
-rawler = { git = "https://github.com/cytrinox/dnglab", rev = "8cda89aec5aec406eda7df696aa60c432656ea1e" }
+rawler = { git = "https://github.com/cytrinox/dnglab", rev = "3d3d6bdbfe1a6eed1c64762e319fe20c97c78704" }
 # Same major version as rawler, whose decoders return `image::DynamicImage`.
 image = { version = "0.25", default-features = false, features = ["jpeg"] }
 # setrlimit() in the preview worker process.
